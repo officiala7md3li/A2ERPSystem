@@ -90,7 +90,7 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.ToTable("Invoices", (string)null);
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Persistence.OutBox.OutboxMessage", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Persistence.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -116,6 +116,19 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("OutboxMessages", (string)null);
+                });
+
+            modelBuilder.Entity("CleanArchitectureWithDDD.Persistence.Outbox.OutboxMessageConsumer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id", "Name");
+
+                    b.ToTable("OutboxMessageConsumers", (string)null);
                 });
 
             modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Invoice", b =>
