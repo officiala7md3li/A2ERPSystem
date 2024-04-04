@@ -22,6 +22,37 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COA", b =>
+                {
+                    b.Property<string>("HeadCode")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("HeadLevel")
+                        .HasColumnType("int");
+
+                    b.Property<string>("HeadName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsGl")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ParentHeadCode")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("HeadCode");
+
+                    b.HasIndex("ParentHeadCode");
+
+                    b.ToTable("Coas", (string)null);
+                });
+
             modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -96,6 +127,57 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.ToTable("Invoices", (string)null);
                 });
 
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Journal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("IsOpening")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("JournalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Journals", (string)null);
+                });
+
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Transaction", b =>
+                {
+                    b.Property<Guid>("TransactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("COAId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<double>("Credit")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Debit")
+                        .HasColumnType("float");
+
+                    b.Property<Guid>("JournalId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TransactionId");
+
+                    b.HasIndex("COAId");
+
+                    b.HasIndex("JournalId");
+
+                    b.ToTable("Transactions", (string)null);
+                });
+
             modelBuilder.Entity("CleanArchitectureWithDDD.Persistence.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -137,6 +219,15 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.ToTable("OutboxMessageConsumers", (string)null);
                 });
 
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COA", b =>
+                {
+                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.COA", "ParentCOA")
+                        .WithMany("COAs")
+                        .HasForeignKey("ParentHeadCode");
+
+                    b.Navigation("ParentCOA");
+                });
+
             modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Invoice", b =>
                 {
                     b.HasOne("CleanArchitectureWithDDD.Domain.Entities.Customer", null)
@@ -146,9 +237,38 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Transaction", b =>
+                {
+                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.COA", "COA")
+                        .WithMany("Transactions")
+                        .HasForeignKey("COAId");
+
+                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.Journal", "Journal")
+                        .WithMany("Transactions")
+                        .HasForeignKey("JournalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("COA");
+
+                    b.Navigation("Journal");
+                });
+
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COA", b =>
+                {
+                    b.Navigation("COAs");
+
+                    b.Navigation("Transactions");
+                });
+
             modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Customer", b =>
                 {
                     b.Navigation("Invoices");
+                });
+
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Journal", b =>
+                {
+                    b.Navigation("Transactions");
                 });
 #pragma warning restore 612, 618
         }
