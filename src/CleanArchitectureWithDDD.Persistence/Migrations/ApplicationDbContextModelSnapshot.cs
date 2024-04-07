@@ -22,10 +22,13 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COA", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COAs.COA", b =>
                 {
                     b.Property<string>("HeadCode")
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
 
                     b.Property<int>("HeadLevel")
                         .HasColumnType("int");
@@ -53,11 +56,14 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.ToTable("Coas", (string)null);
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Customer", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Customers.Customer", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("datetime2");
@@ -89,11 +95,14 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.ToTable("Customers", (string)null);
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Invoice", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Invoices.Invoice", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
 
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uniqueidentifier");
@@ -127,11 +136,14 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.ToTable("Invoices", (string)null);
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Journal", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Journals.Journal", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Description")
                         .HasMaxLength(255)
@@ -151,7 +163,7 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.ToTable("Journals", (string)null);
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Transaction", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Transactions.Transaction", b =>
                 {
                     b.Property<Guid>("TransactionId")
                         .ValueGeneratedOnAdd()
@@ -219,31 +231,31 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.ToTable("OutboxMessageConsumers", (string)null);
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COA", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COAs.COA", b =>
                 {
-                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.COA", "ParentCOA")
+                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.COAs.COA", "ParentCOA")
                         .WithMany("COAs")
                         .HasForeignKey("ParentHeadCode");
 
                     b.Navigation("ParentCOA");
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Invoice", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Invoices.Invoice", b =>
                 {
-                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.Customer", null)
+                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.Customers.Customer", null)
                         .WithMany("Invoices")
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Transaction", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Transactions.Transaction", b =>
                 {
-                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.COA", "COA")
+                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.COAs.COA", "COA")
                         .WithMany("Transactions")
                         .HasForeignKey("COAId");
 
-                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.Journal", "Journal")
+                    b.HasOne("CleanArchitectureWithDDD.Domain.Entities.Journals.Journal", "Journal")
                         .WithMany("Transactions")
                         .HasForeignKey("JournalId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -254,19 +266,19 @@ namespace CleanArchitectureWithDDD.Persistence.Migrations
                     b.Navigation("Journal");
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COA", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.COAs.COA", b =>
                 {
                     b.Navigation("COAs");
 
                     b.Navigation("Transactions");
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Customer", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Customers.Customer", b =>
                 {
                     b.Navigation("Invoices");
                 });
 
-            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Journal", b =>
+            modelBuilder.Entity("CleanArchitectureWithDDD.Domain.Entities.Journals.Journal", b =>
                 {
                     b.Navigation("Transactions");
                 });
