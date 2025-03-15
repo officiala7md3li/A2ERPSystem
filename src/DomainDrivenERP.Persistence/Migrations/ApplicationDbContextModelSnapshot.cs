@@ -17,12 +17,12 @@ namespace DomainDrivenERP.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.4")
+                .HasAnnotation("ProductVersion", "8.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Accounts.Accounts", b =>
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.COAs.Accounts", b =>
                 {
                     b.Property<string>("HeadCode")
                         .HasColumnType("nvarchar(450)");
@@ -212,6 +212,437 @@ namespace DomainDrivenERP.Persistence.Migrations
                     b.ToTable("LineItems", (string)null);
                 });
 
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.Language", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("CurrencyFormat")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("DateFormat")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FlagIcon")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRTL")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("NativeName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("NumberFormat")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TimeFormat")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("DisplayOrder");
+
+                    b.ToTable("Languages", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("c3daf939-7c28-4e4b-8e4f-3b23c2fb4c64"),
+                            Cancelled = false,
+                            Code = "en",
+                            CurrencyFormat = "$#,##0.00",
+                            DateFormat = "MM/dd/yyyy",
+                            DisplayOrder = 1,
+                            FlagIcon = "🇺🇸",
+                            IsDefault = true,
+                            IsEnabled = true,
+                            IsRTL = false,
+                            Name = "English",
+                            NativeName = "English",
+                            NumberFormat = "#,##0.00",
+                            TimeFormat = "hh:mm tt"
+                        },
+                        new
+                        {
+                            Id = new Guid("a4daf939-7c28-4e4b-8e4f-3b23c2fb4c65"),
+                            Cancelled = false,
+                            Code = "ar",
+                            CurrencyFormat = "#,##0.00 ج.م",
+                            DateFormat = "dd/MM/yyyy",
+                            DisplayOrder = 2,
+                            FlagIcon = "🇪🇬",
+                            IsDefault = false,
+                            IsEnabled = true,
+                            IsRTL = true,
+                            Name = "Arabic",
+                            NativeName = "العربية",
+                            NumberFormat = "#,##0.00",
+                            TimeFormat = "HH:mm"
+                        });
+                });
+
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.LanguageResource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsHtml")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("LanguageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ResourceKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ResourceValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageId", "Module");
+
+                    b.HasIndex("LanguageId", "ResourceKey")
+                        .IsUnique();
+
+                    b.ToTable("LanguageResources", (string)null);
+                });
+
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.LocalizationSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AllowUserLanguageSelection")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AutoDetectLanguage")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CacheExpirationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("CacheTranslations")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("DefaultLanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("FallbackLanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("LoadAllLanguagesOnStartup")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ResourceFileFormat")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("ResourceFilePath")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("ShowLanguageSelector")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("UseResourceKeys")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LocalizationSettings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("b5daf939-7c28-4e4b-8e4f-3b23c2fb4c66"),
+                            AllowUserLanguageSelection = true,
+                            AutoDetectLanguage = true,
+                            CacheExpirationMinutes = 60,
+                            CacheTranslations = true,
+                            Cancelled = false,
+                            DefaultLanguageCode = "en",
+                            FallbackLanguageCode = "en",
+                            LoadAllLanguagesOnStartup = true,
+                            ResourceFileFormat = "json",
+                            ResourceFilePath = "Resources/Translations",
+                            ShowLanguageSelector = true,
+                            UseResourceKeys = false
+                        });
+                });
+
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.TranslationAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ChangeDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ChangeType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ChangedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("NewValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OldValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResourceKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangeDate");
+
+                    b.HasIndex("LanguageCode", "ResourceKey");
+
+                    b.ToTable("TranslationAudits", (string)null);
+                });
+
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.TranslationCache", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CacheKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsValid")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JsonContent")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageCode", "CacheKey")
+                        .IsUnique();
+
+                    b.ToTable("TranslationCaches", (string)null);
+                });
+
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.TranslationExport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ErrorLog")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ExportDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExportStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ExportedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("FileType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("LanguageCodes")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Modules")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TotalEntries")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExportDate");
+
+                    b.ToTable("TranslationExports", (string)null);
+                });
+
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.TranslationImport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Cancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ErrorLog")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FailedEntries")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("FileType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("ImportDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ImportStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ImportedBy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("SuccessfulEntries")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalEntries")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImportDate");
+
+                    b.ToTable("TranslationImports", (string)null);
+                });
+
             modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Orders.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -355,10 +786,10 @@ namespace DomainDrivenERP.Persistence.Migrations
                     b.ToTable("OutboxMessageConsumers", (string)null);
                 });
 
-            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Accounts.Accounts", b =>
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.COAs.Accounts", b =>
                 {
-                    b.HasOne("DomainDrivenERP.Domain.Entities.Accounts.Accounts", "ParentAccount")
-                        .WithMany("Accounts")
+                    b.HasOne("DomainDrivenERP.Domain.Entities.COAs.Accounts", "ParentAccount")
+                        .WithMany("ChildAccounts")
                         .HasForeignKey("ParentHeadCode");
 
                     b.Navigation("ParentAccount");
@@ -407,6 +838,17 @@ namespace DomainDrivenERP.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.LanguageResource", b =>
+                {
+                    b.HasOne("DomainDrivenERP.Domain.Entities.Localization.Language", "Language")
+                        .WithMany("Resources")
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Language");
+                });
+
             modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Orders.Order", b =>
                 {
                     b.HasOne("DomainDrivenERP.Domain.Entities.Customers.Customer", null)
@@ -452,7 +894,7 @@ namespace DomainDrivenERP.Persistence.Migrations
 
             modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Transactions.Transaction", b =>
                 {
-                    b.HasOne("DomainDrivenERP.Domain.Entities.Accounts.Accounts", "COA")
+                    b.HasOne("DomainDrivenERP.Domain.Entities.COAs.Accounts", "COA")
                         .WithMany("Transactions")
                         .HasForeignKey("COAId");
 
@@ -467,9 +909,9 @@ namespace DomainDrivenERP.Persistence.Migrations
                     b.Navigation("Journal");
                 });
 
-            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Accounts.Accounts", b =>
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.COAs.Accounts", b =>
                 {
-                    b.Navigation("Accounts");
+                    b.Navigation("ChildAccounts");
 
                     b.Navigation("Transactions");
                 });
@@ -489,6 +931,11 @@ namespace DomainDrivenERP.Persistence.Migrations
             modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Journals.Journal", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Localization.Language", b =>
+                {
+                    b.Navigation("Resources");
                 });
 
             modelBuilder.Entity("DomainDrivenERP.Domain.Entities.Orders.Order", b =>
