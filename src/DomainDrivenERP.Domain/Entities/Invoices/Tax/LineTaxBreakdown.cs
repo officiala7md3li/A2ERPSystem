@@ -14,7 +14,9 @@ public sealed class LineTaxBreakdown : BaseEntity
         string taxName,
         decimal rate,
         decimal taxAmount,
-        bool isWithholding) : base(id)
+        bool isWithholding,
+        string calculationMethod = "Percentage",
+        decimal baseAmount = 0m) : base(id)
     {
         InvoiceLineId = invoiceLineId;
         TaxDefinitionId = taxDefinitionId;
@@ -23,6 +25,8 @@ public sealed class LineTaxBreakdown : BaseEntity
         Rate = rate;
         TaxAmount = taxAmount;
         IsWithholding = isWithholding;
+        CalculationMethod = string.IsNullOrWhiteSpace(calculationMethod) ? "Percentage" : calculationMethod;
+        BaseAmount = baseAmount;
     }
 
     public static LineTaxBreakdown Create(
@@ -32,7 +36,9 @@ public sealed class LineTaxBreakdown : BaseEntity
         string taxName,
         decimal rate,
         decimal taxAmount,
-        bool isWithholding)
+        bool isWithholding,
+        string calculationMethod = "Percentage",
+        decimal baseAmount = 0m)
     {
         return new LineTaxBreakdown(
             Guid.NewGuid(),
@@ -42,7 +48,9 @@ public sealed class LineTaxBreakdown : BaseEntity
             taxName,
             rate,
             taxAmount,
-            isWithholding);
+            isWithholding,
+            calculationMethod,
+            baseAmount);
     }
 
     public Guid InvoiceLineId { get; private set; }
@@ -52,5 +60,7 @@ public sealed class LineTaxBreakdown : BaseEntity
     public decimal Rate { get; private set; }          // النسبة أو الصفر للثابت
     public decimal TaxAmount { get; private set; }     // المبلغ المحسوب
     public bool IsWithholding { get; private set; }    // W codes — بيطرح مش بيضيف
+    public string CalculationMethod { get; private set; } = "Percentage";
+    public decimal BaseAmount { get; private set; }
 }
 

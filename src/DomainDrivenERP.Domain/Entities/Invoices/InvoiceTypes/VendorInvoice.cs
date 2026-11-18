@@ -102,6 +102,10 @@ public sealed class VendorInvoice : AggregateRoot, IAuditableEntity
     {
         if (Status != InvoiceStatus.Pending)
             return Result.Failure(new Error("VendorInvoice.NotPending", "Only pending invoices can be posted."));
+
+        // Totals must reflect per-line tax/discount breakdowns applied after AddLine
+        RecalculateTotals();
+
         SequenceNumber = sequenceNumber;
         PipelineSnapshot = pipelineSnapshot;
         PostedAt = DateTime.UtcNow;

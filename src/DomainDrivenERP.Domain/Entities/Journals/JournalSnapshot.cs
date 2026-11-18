@@ -14,5 +14,8 @@ public class JournalSnapshot
     public bool IsOpening { get; set; }
     public DateTime JournalDate { get; set; }
     public JournalStatus Status { get; set; }
+    public Guid CompanyId { get; set; }
+    public string? SourceDocumentType { get; set; }
+    public Guid? SourceDocumentId { get; set; }
     public List<TransactionSnapshot> Transactions { get; set; } = new List<TransactionSnapshot>();
 }

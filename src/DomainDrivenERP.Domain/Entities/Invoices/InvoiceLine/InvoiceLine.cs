@@ -118,7 +118,8 @@ public sealed class InvoiceLine : BaseEntity
     {
         _taxBreakdowns.Clear();
         _taxBreakdowns.AddRange(breakdowns);
-        TotalTaxAmount = _taxBreakdowns.Sum(t => t.IsWithholding ? -t.TaxAmount : t.TaxAmount);
+        // TaxAmount is stored signed (negative for withholding) — the tax engine is the single source of the sign.
+        TotalTaxAmount = _taxBreakdowns.Sum(t => t.TaxAmount);
     }
 
     public void SetDiscountBreakdown(IEnumerable<LineDiscountBreakdown> breakdowns)

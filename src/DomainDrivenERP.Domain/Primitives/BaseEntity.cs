@@ -14,7 +14,17 @@ public abstract class BaseEntity : IEquatable<BaseEntity>
 
     public static bool operator ==(BaseEntity? first, BaseEntity? second)
     {
-        return first is not null && second is not null && first.Equals(second);
+        if (ReferenceEquals(first, second))
+        {
+            return true; // also covers null == null
+        }
+
+        if (first is null || second is null)
+        {
+            return false;
+        }
+
+        return first.Equals(second);
     }
     public static bool operator !=(BaseEntity? first, BaseEntity? second)
     {
