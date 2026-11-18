@@ -12,5 +12,8 @@ public class JournalDto
     public bool IsOpening { get; set; }
     public DateTime JournalDate { get; set; }
     public int Status { get; set; }
+    public Guid CompanyId { get; set; }
+    public string? SourceDocumentType { get; set; }
+    public Guid? SourceDocumentId { get; set; }
     public List<TransactionDto> Transactions { get; set; }
 }

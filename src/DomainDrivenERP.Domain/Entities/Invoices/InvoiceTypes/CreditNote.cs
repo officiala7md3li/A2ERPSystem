@@ -84,6 +84,10 @@ public sealed class CreditNote : AggregateRoot, IAuditableEntity
             return Result.Failure(new Error("CreditNote.NotPending", "Only pending notes can be posted."));
         if (!_lines.Any())
             return Result.Failure(new Error("CreditNote.NoLines", "Credit note must have at least one line."));
+
+        // Totals must reflect per-line tax/discount breakdowns applied after AddLine
+        RecalculateTotals();
+
         SequenceNumber = sequenceNumber;
         PipelineSnapshot = pipelineSnapshot;
         Status = InvoiceStatus.Posted;

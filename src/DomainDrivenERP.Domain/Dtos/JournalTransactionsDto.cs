@@ -9,8 +9,8 @@ public class JournalTransactionsDto
 {
     public Guid TransactionId { get; set; }
     public Guid JournalId { get; set; }
-    public double Debit { get; set; }
-    public double Credit { get; set; }
+    public decimal Debit { get; set; }
+    public decimal Credit { get; set; }
     public Guid AccountId { get; set; }
     public string? AccountName { get; set; }
     public string? AccountHeadCode { get; set; }

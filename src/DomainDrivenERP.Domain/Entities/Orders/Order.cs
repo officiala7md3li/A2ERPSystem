@@ -16,7 +16,7 @@ using DomainDrivenERP.Domain.ValueObjects;
 namespace DomainDrivenERP.Domain.Entities.Orders;
 public class Order : AggregateRoot, IAuditableEntity
 {
-    private readonly List<LineItem> _lineItems;
+    private readonly List<LineItem> _lineItems = new();
 
     public Order() { }
 
