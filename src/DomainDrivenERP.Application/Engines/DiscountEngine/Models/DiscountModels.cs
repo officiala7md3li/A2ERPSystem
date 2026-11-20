@@ -19,7 +19,14 @@ public sealed record DiscountCandidate(
 public sealed record ResolvedLineDiscount(
     decimal DiscountAmount,
     DiscountSource WinningSource,
-    IReadOnlyList<DiscountCandidate> AppliedCandidates);
+    IReadOnlyList<DiscountCandidate> AppliedCandidates,
+    IReadOnlyList<DiscountAllocation> Allocations);
+
+/// <summary>
+/// The amount actually granted by a single applied candidate (after cumulative stacking and the per-line cap).
+/// Sum(Allocations.Amount) is always equal to ResolvedLineDiscount.DiscountAmount.
+/// </summary>
+public sealed record DiscountAllocation(DiscountCandidate Candidate, decimal Amount);
 
 /// <summary>
 /// A breakdown item recorded per-line on the invoice.
