@@ -26,12 +26,12 @@ internal class CreateFirstLevelCoaCommandHandler : ICommandHandler<CreateFirstLe
         bool isExist = await _coaRepository.IsCoaExist(request.HeadName, 1);
         if (isExist)
         {
-            Result.Failure<Accounts>(new Error("Accounts.CreateFirstLevelCoa", $"Coa Name '{request.HeadName}' already Exist"));
+            return Result.Failure<Accounts>(new Error("Accounts.CreateFirstLevelCoa", $"Coa Name '{request.HeadName}' already Exist"));
         }
         string lastHeadCodeInLevelOne = await _coaRepository.GetLastHeadCodeInLevelOne() ?? "0";
         int nextHeadCode = int.Parse(lastHeadCodeInLevelOne) + 1;
         string nextHeadCodeString = nextHeadCode.ToString();
-        Result<Accounts> coaResult = Accounts.Create(request.HeadName, nextHeadCodeString, request.Type);
+        Result<Accounts> coaResult = Accounts.Create(request.HeadName, nextHeadCodeString, request.Type, companyId: request.CompanyId);
         if (coaResult.IsFailure)
         {
             return Result.Failure<Accounts>(coaResult.Error);

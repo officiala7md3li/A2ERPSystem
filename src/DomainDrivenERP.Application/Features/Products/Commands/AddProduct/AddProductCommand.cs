@@ -7,4 +7,4 @@ using DomainDrivenERP.Application.Abstractions.Messaging;
 using DomainDrivenERP.Domain.Entities.Products;
 
 namespace DomainDrivenERP.Application.Features.Products.Commands.AddProduct;
-public record AddProductCommand(Guid CategoryId, Guid ProductId, string ProductName, decimal Amount, string Currency, int StockQuantity, string SKU, string Model, string Details) : ICommand<Product>;
+public record AddProductCommand(Guid CategoryId, Guid ProductId, string ProductName, decimal Amount, string Currency, int StockQuantity, string SKU, string Model, string Details, Guid UnitOfMeasureId) : ICommand<Product>;

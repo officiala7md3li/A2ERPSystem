@@ -12,12 +12,15 @@ public class TransactionDtoValidator : AbstractValidator<TransactionDto>
     public TransactionDtoValidator()
     {
         RuleFor(transaction => transaction.Debit)
-          .Must((transaction, debit) => debit != 0 || transaction.Credit != 0)
-          .WithMessage("Each transaction must have either a debit or a credit, not both or neither.");
+            .GreaterThanOrEqualTo(0)
+            .WithMessage("Debit cannot be negative.");
 
         RuleFor(transaction => transaction.Credit)
-            .Must((transaction, credit) => credit != 0 || transaction.Debit != 0)
-            .WithMessage("Each transaction must have either a debit or a credit, not both or neither.");
+            .GreaterThanOrEqualTo(0)
+            .WithMessage("Credit cannot be negative.");
 
+        RuleFor(transaction => transaction)
+            .Must(transaction => transaction.Debit > 0 || transaction.Credit > 0)
+            .WithMessage("Each transaction must have a positive debit or credit.");
     }
 }

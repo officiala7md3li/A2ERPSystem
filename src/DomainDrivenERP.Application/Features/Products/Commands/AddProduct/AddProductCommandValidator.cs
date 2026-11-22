@@ -11,6 +11,7 @@ public class AddProductCommandValidator : AbstractValidator<AddProductCommand>
     public AddProductCommandValidator()
     {
         RuleFor(x => x.CategoryId).NotEmpty();
+        RuleFor(x => x.UnitOfMeasureId).NotEmpty();
         RuleFor(x => x.ProductId).NotEmpty();
         RuleFor(x => x.ProductName).NotEmpty().MaximumLength(100);
         RuleFor(x => x.Amount).GreaterThan(0);

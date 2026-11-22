@@ -2,6 +2,7 @@
 using DomainDrivenERP.Domain.Abstractions.Persistence.Data;
 using DomainDrivenERP.Domain.Abstractions.Persistence.Repositories;
 using DomainDrivenERP.Domain.Entities.Products;
+using DomainDrivenERP.Domain.Entities.UnitOfMeasures;
 using DomainDrivenERP.Domain.Shared.Results;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,12 +13,14 @@ public class AddProductCommandHandler : ICommandHandler<AddProductCommand, Produ
 {
     private readonly IProductRepository _productRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IUnitOfMeasureRepository _unitOfMeasureRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public AddProductCommandHandler(IProductRepository productRepository, ICategoryRepository categoryRepository, IUnitOfWork unitOfWork)
+    public AddProductCommandHandler(IProductRepository productRepository, ICategoryRepository categoryRepository, IUnitOfMeasureRepository unitOfMeasureRepository, IUnitOfWork unitOfWork)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
+        _unitOfMeasureRepository = unitOfMeasureRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -28,12 +31,17 @@ public class AddProductCommandHandler : ICommandHandler<AddProductCommand, Produ
         {
             return Result.Failure<Product>("Product.AddProduct", "Category not found");
         }
+        UnitOfMeasure? unitOfMeasure = await _unitOfMeasureRepository.GetByIdAsync(request.UnitOfMeasureId, cancellationToken);
+        if (unitOfMeasure is null)
+        {
+            return Result.Failure<Product>("Product.AddProduct", "Unit of measure not found");
+        }
         Product? existingProduct = await _productRepository.GetByNameAsync(request.ProductName, cancellationToken);
         if (existingProduct != null)
         {
             return Result.Failure<Product>("Product.AddProduct", "A product with the same name already exists");
         }
-        Result<Product> product = Product.Create(request.ProductName, request.Amount, request.Currency, request.StockQuantity, request.SKU, request.Model, request.Details, request.CategoryId);
+        Result<Product> product = Product.Create(request.ProductName, request.Amount, request.Currency, request.StockQuantity, request.SKU, request.Model, request.Details, request.CategoryId, request.UnitOfMeasureId);
         if (product.IsFailure)
         {
             return Result.Failure<Product>(product.Error);

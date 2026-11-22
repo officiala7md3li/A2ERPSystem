@@ -54,31 +54,48 @@ internal sealed class CancelInvoiceCommandHandler : ICommandHandler<CancelInvoic
                 {
                     // Credit Accounts Receivable (reverse the original Debit)
                     AccountId = Guid.Empty, // AR account — replace with COA lookup
-                    Credit = (double)invoice.GrandTotal,
+                    Credit = invoice.GrandTotal,
                     Debit = 0
                 },
                 new TransactionDto
                 {
                     // Debit Revenue (reverse the original Credit)
                     AccountId = Guid.Empty, // Revenue account — replace with COA lookup
-                    Debit = (double)(invoice.SubTotal - invoice.TotalLineDiscount),
-                    Credit = 0
-                },
-                new TransactionDto
-                {
-                    // Debit VAT Payable (reverse the tax)
-                    AccountId = Guid.Empty, // VAT Payable account — replace with COA lookup
-                    Debit = (double)invoice.TotalTax,
+                    Debit = invoice.SubTotal - invoice.TotalLineDiscount,
                     Credit = 0
                 }
             };
+
+            if (invoice.TotalTax > 0)
+            {
+                reversalTransactions.Add(new TransactionDto
+                {
+                    // Debit VAT Payable (reverse the tax)
+                    AccountId = Guid.Empty, // VAT Payable account — replace with COA lookup
+                    Debit = invoice.TotalTax,
+                    Credit = 0
+                });
+            }
+            else if (invoice.TotalTax < 0)
+            {
+                reversalTransactions.Add(new TransactionDto
+                {
+                    // Credit Withholding Tax (reverse net negative tax)
+                    AccountId = Guid.Empty, // Withholding Tax account — replace with COA lookup
+                    Debit = 0,
+                    Credit = Math.Abs(invoice.TotalTax)
+                });
+            }
 
 
             var journalResult = Journal.Create(
                 $"Reversal of Invoice {invoice.SequenceNumber}",
                 isOpening: false,
                 journalDate: DateTime.UtcNow,
-                transactions: reversalTransactions);
+                transactions: reversalTransactions,
+                companyId: invoice.CompanyId,
+                sourceDocumentType: "CustomerInvoice",
+                sourceDocumentId: invoice.Id);
 
             if (journalResult.IsFailure)
                 return Result.Failure(journalResult.Error);
