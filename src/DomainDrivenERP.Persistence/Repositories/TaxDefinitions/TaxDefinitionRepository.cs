@@ -21,7 +21,11 @@ internal class TaxDefinitionRepository : ITaxDefinitionRepository
         => await _context.TaxDefinitions.FirstOrDefaultAsync(t => t.Code == code, ct);
 
     public async Task<List<TaxDefinition>> GetAllActiveAsync(CancellationToken ct = default)
-        => await _context.TaxDefinitions.Where(t => t.IsActive).OrderBy(t => t.Code).ToListAsync(ct);
+        => await _context.TaxDefinitions
+            .Include(t => t.Dependencies)
+            .Where(t => t.IsActive)
+            .OrderBy(t => t.Code)
+            .ToListAsync(ct);
 
     public async Task<TaxDefinition?> GetWithDependenciesAsync(Guid id, CancellationToken ct = default)
         => await _context.TaxDefinitions

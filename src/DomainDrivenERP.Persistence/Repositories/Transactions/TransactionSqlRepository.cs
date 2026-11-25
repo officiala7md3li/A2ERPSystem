@@ -26,7 +26,7 @@ internal class TransactionSqlRepository : ITransactionRepository
     {
         await using SqlConnection sqlConnection = _connectionFactory.SqlConnection();
         const string sql = @"
-        SELECT t.TransactionId, t.JournalId, t.Debit, t.Credit, c.Id AS AccountId, c.HeadName AS AccountName, c.HeadCode AS AccountHeadCode
+        SELECT t.TransactionId, t.JournalId, CAST(t.Debit AS DECIMAL(18,4)) AS Debit, CAST(t.Credit AS DECIMAL(18,4)) AS Credit, c.Id AS AccountId, c.HeadName AS AccountName, c.HeadCode AS AccountHeadCode
         FROM Transactions t 
         INNER JOIN Accounts c ON t.COAId = c.Id 
         INNER JOIN Journals j ON t.JournalId = j.Id
@@ -46,7 +46,7 @@ internal class TransactionSqlRepository : ITransactionRepository
     {
         await using SqlConnection sqlConnection = _connectionFactory.SqlConnection();
         const string sql = @"
-            SELECT t.TransactionId, t.JournalId, t.Debit, t.Credit, c.Id AS AccountId, c.HeadName AS AccountName, c.HeadCode AS AccountHeadCode
+            SELECT t.TransactionId, t.JournalId, CAST(t.Debit AS DECIMAL(18,4)) AS Debit, CAST(t.Credit AS DECIMAL(18,4)) AS Credit, c.Id AS AccountId, c.HeadName AS AccountName, c.HeadCode AS AccountHeadCode
             FROM Transactions t 
             INNER JOIN Accounts c ON t.COAId = c.Id 
             INNER JOIN Journals j ON t.JournalId = j.Id

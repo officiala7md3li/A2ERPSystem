@@ -36,7 +36,7 @@ internal class JournalSqlRepository : IJournalRepository
     {
         string sql = @"
         SELECT j.Id, j.JournalDate, j.Description,
-               t.TransactionId, t.JournalId, t.COAId, t.Debit, t.Credit,
+               t.TransactionId, t.JournalId, t.COAId, CAST(t.Debit AS DECIMAL(18,4)) AS Debit, CAST(t.Credit AS DECIMAL(18,4)) AS Credit,
                c.Id, c.HeadCode, c.HeadName, c.HeadLevel, c.ParentAccountId, c.ParentHeadCode
         FROM Journals j
         LEFT JOIN Transactions t ON j.Id = t.JournalId
