@@ -31,6 +31,9 @@ namespace DomainDrivenERP.Persistence.Migrations
                     b.Property<bool>("Cancelled")
                         .HasColumnType("bit");
 
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("HeadCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -60,10 +63,12 @@ namespace DomainDrivenERP.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("HeadCode")
-                        .IsUnique();
+                    b.HasIndex("CompanyId");
 
                     b.HasIndex("ParentAccountId");
+
+                    b.HasIndex("CompanyId", "HeadCode")
+                        .IsUnique();
 
                     b.ToTable("Accounts", (string)null);
                 });
@@ -834,6 +839,18 @@ namespace DomainDrivenERP.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal>("BaseAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,4)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<string>("CalculationMethod")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Percentage");
+
                     b.Property<bool>("Cancelled")
                         .HasColumnType("bit");
 
@@ -984,6 +1001,9 @@ namespace DomainDrivenERP.Persistence.Migrations
                     b.Property<bool>("Cancelled")
                         .HasColumnType("bit");
 
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Description")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
@@ -994,10 +1014,21 @@ namespace DomainDrivenERP.Persistence.Migrations
                     b.Property<DateTime>("JournalDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("SourceDocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourceDocumentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("SourceDocumentType", "SourceDocumentId");
 
                     b.ToTable("Journals", (string)null);
                 });
@@ -1890,11 +1921,11 @@ namespace DomainDrivenERP.Persistence.Migrations
                     b.Property<bool>("Cancelled")
                         .HasColumnType("bit");
 
-                    b.Property<double>("Credit")
-                        .HasColumnType("float");
+                    b.Property<decimal>("Credit")
+                        .HasColumnType("decimal(18,4)");
 
-                    b.Property<double>("Debit")
-                        .HasColumnType("float");
+                    b.Property<decimal>("Debit")
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<Guid>("JournalId")
                         .HasColumnType("uniqueidentifier");
@@ -2478,6 +2509,12 @@ namespace DomainDrivenERP.Persistence.Migrations
                         .WithMany("Products")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DomainDrivenERP.Domain.Entities.UnitOfMeasures.UnitOfMeasure", null)
+                        .WithMany()
+                        .HasForeignKey("UnitOfMeasureId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.OwnsOne("DomainDrivenERP.Domain.ValueObjects.Price", "Price", b1 =>
