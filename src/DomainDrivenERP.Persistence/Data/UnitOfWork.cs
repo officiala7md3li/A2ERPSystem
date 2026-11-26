@@ -3,17 +3,19 @@ using DomainDrivenERP.Domain.Primitives;
 using DomainDrivenERP.Persistence.Outbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
 namespace DomainDrivenERP.Persistence.Data;
 
 // Acting like a Transaction Boundary
-public class UnitOfWork : IUnitOfWork
+public class UnitOfWork : IUnitOfWork, IDisposable, IAsyncDisposable
 {
     private readonly ILogger<UnitOfWork> _logger;
     private readonly IDictionary<Type, dynamic> _repositories;
     private readonly ApplicationDbContext _context;
+    private IDbContextTransaction? _currentTransaction;
     public UnitOfWork(ApplicationDbContext context, ILogger<UnitOfWork> logger)
     {
         _context = context;
@@ -45,6 +47,75 @@ public class UnitOfWork : IUnitOfWork
         UpdateAuditableEntities();
         await _context.SaveChangesAsync(cancellationToken);
 
+    }
+
+    public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        if (_currentTransaction is not null)
+        {
+            return;
+        }
+
+        _currentTransaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+    }
+
+    public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        if (_currentTransaction is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _currentTransaction.CommitAsync(cancellationToken);
+        }
+        catch
+        {
+            await RollbackTransactionAsync(cancellationToken);
+            throw;
+        }
+        finally
+        {
+            await DisposeCurrentTransactionAsync();
+        }
+    }
+
+    public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
+    {
+        if (_currentTransaction is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _currentTransaction.RollbackAsync(cancellationToken);
+        }
+        finally
+        {
+            await DisposeCurrentTransactionAsync();
+        }
+    }
+
+    private async Task DisposeCurrentTransactionAsync()
+    {
+        if (_currentTransaction is not null)
+        {
+            await _currentTransaction.DisposeAsync();
+            _currentTransaction = null;
+        }
+    }
+
+    public void Dispose()
+    {
+        _currentTransaction?.Dispose();
+        _currentTransaction = null;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await DisposeCurrentTransactionAsync();
     }
 
     private void ConvertDomainEventsToOutboxMessages()
