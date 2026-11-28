@@ -85,16 +85,16 @@
                             </div>
                         </div>
 
-                        <!-- Model & Category -->
+                        <!-- Model & Category & Unit of Measure -->
                         <div class="row mb-4">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label asp-for="Model" class="form-label floating-label"></label>
                                     <input asp-for="Model" class="form-control" placeholder="Enter product model" required />
                                     <span asp-validation-for="Model" class="text-danger small"></span>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label asp-for="CategoryId" class="form-label floating-label"></label>
                                     <select asp-for="CategoryId" class="form-control" required>
@@ -108,6 +108,22 @@
                                         }
                                     </select>
                                     <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label asp-for="UnitOfMeasureId" class="form-label floating-label"></label>
+                                    <select asp-for="UnitOfMeasureId" class="form-control" required>
+                                        <option value="">Select a unit of measure</option>
+                                        @if (ViewBag.UnitOfMeasures != null)
+                                        {
+                                            @foreach (var uom in ViewBag.UnitOfMeasures)
+                                            {
+                                                <option value="@uom.Id">@uom.Code - @uom.NameEn</option>
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="UnitOfMeasureId" class="text-danger small"></span>
                                 </div>
                             </div>
                         </div>

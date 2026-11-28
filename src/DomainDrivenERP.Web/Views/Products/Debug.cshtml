@@ -69,6 +69,21 @@
                     </select>
                     <span asp-validation-for="CategoryId" class="text-danger"></span>
                 </div>
+
+                <div class="mb-3">
+                    <label for="UnitOfMeasureId">Unit of Measure:</label>
+                    <select asp-for="UnitOfMeasureId" class="form-control">
+                        <option value="">Select Unit of Measure</option>
+                        @if (ViewBag.UnitOfMeasures != null)
+                        {
+                            @foreach (var uom in ViewBag.UnitOfMeasures)
+                            {
+                                <option value="@uom.Id">@uom.Code - @uom.NameEn</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="UnitOfMeasureId" class="text-danger"></span>
+                </div>
                 
                 <button type="submit" class="btn btn-primary">Submit</button>
             </form>
@@ -85,6 +100,7 @@
                 <tr><td>StockQuantity:</td><td>@(Model?.StockQuantity ?? 0)</td></tr>
                 <tr><td>Details:</td><td>'@(Model?.Details ?? "NULL")'</td></tr>
                 <tr><td>CategoryId:</td><td>@(Model?.CategoryId ?? Guid.Empty)</td></tr>
+                <tr><td>UnitOfMeasureId:</td><td>@(Model?.UnitOfMeasureId ?? Guid.Empty)</td></tr>
             </table>
             
             <h4>ModelState</h4>
@@ -123,6 +139,21 @@
             else
             {
                 <p>No categories loaded</p>
+            }
+
+            <h4>Unit of Measures</h4>
+            @if (ViewBag.UnitOfMeasures != null)
+            {
+                <ul>
+                    @foreach (var uom in ViewBag.UnitOfMeasures)
+                    {
+                        <li>@uom.Id - @uom.Code (@uom.NameEn)</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>No unit of measures loaded</p>
             }
         </div>
     </div>
