@@ -32,4 +32,8 @@ public class AddProductRequest
     [Required(ErrorMessage = "Category is required")]
     [Display(Name = "Category")]
     public Guid CategoryId { get; set; }
+
+    [Required(ErrorMessage = "Unit of measure is required")]
+    [Display(Name = "Unit of Measure")]
+    public Guid UnitOfMeasureId { get; set; }
 }

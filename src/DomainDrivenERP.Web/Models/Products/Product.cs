@@ -11,6 +11,7 @@ public class Product
     public string Model { get; set; } = string.Empty;
     public string Details { get; set; } = string.Empty;
     public Guid CategoryId { get; set; }
+    public Guid UnitOfMeasureId { get; set; }
     public DateTime CreatedOnUtc { get; set; }
     public DateTime? ModifiedOnUtc { get; set; }
 }

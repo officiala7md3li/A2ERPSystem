@@ -1,5 +1,6 @@
 using DomainDrivenERP.Web.Models.Categories;
 using DomainDrivenERP.Web.Models.Products;
+using DomainDrivenERP.Web.Models.UnitOfMeasures;
 using DomainDrivenERP.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -48,6 +49,7 @@ public class ProductsController : Controller
     {
         await SetAuthorizationToken();
         await LoadCategoriesAsync();
+        await LoadUnitOfMeasuresAsync();
         return View();
     }
 
@@ -55,6 +57,7 @@ public class ProductsController : Controller
     {
         await SetAuthorizationToken();
         await LoadCategoriesAsync();
+        await LoadUnitOfMeasuresAsync();
         return View();
     }
 
@@ -79,6 +82,8 @@ public class ProductsController : Controller
             errors.Add("Details are required");
         if (model.CategoryId == Guid.Empty)
             errors.Add("Category is required");
+        if (model.UnitOfMeasureId == Guid.Empty)
+            errors.Add("Unit of measure is required");
 
         if (errors.Count == 0)
         {
@@ -102,6 +107,12 @@ public class ProductsController : Controller
         _logger.LogInformation("Amount: {Amount}", model.Amount);
         _logger.LogInformation("Details: '{Details}'", model.Details ?? "NULL");
         _logger.LogInformation("CategoryId: {CategoryId}", model.CategoryId);
+        _logger.LogInformation("UnitOfMeasureId: {UnitOfMeasureId}", model.UnitOfMeasureId);
+
+        if (model.UnitOfMeasureId == Guid.Empty)
+        {
+            ModelState.AddModelError(nameof(model.UnitOfMeasureId), "Unit of measure is required");
+        }
 
         // Log ModelState errors
         if (!ModelState.IsValid)
@@ -117,6 +128,7 @@ public class ProductsController : Controller
         {
             await SetAuthorizationToken();
             await LoadCategoriesAsync();
+            await LoadUnitOfMeasuresAsync();
             return View(model);
         }
 
@@ -132,7 +144,8 @@ public class ProductsController : Controller
             StockQuantity = model.StockQuantity,
             Sku = model.Sku,
             Model = model.Model,
-            Details = model.Details
+            Details = model.Details,
+            UnitOfMeasureId = model.UnitOfMeasureId
         };
 
         var response = await _apiService.PostAsync<Product>("api/v1/products/add", command);
@@ -149,6 +162,7 @@ public class ProductsController : Controller
         }
 
         await LoadCategoriesAsync();
+        await LoadUnitOfMeasuresAsync();
         return View(model);
     }
 
@@ -173,7 +187,8 @@ public class ProductsController : Controller
             Sku = response.Data.Sku,
             Model = response.Data.Model,
             Details = response.Data.Details,
-            CategoryId = response.Data.CategoryId
+            CategoryId = response.Data.CategoryId,
+            UnitOfMeasureId = response.Data.UnitOfMeasureId
         };
 
         ViewData["ProductId"] = id;
@@ -263,6 +278,29 @@ public class ProductsController : Controller
                 new Category { Id = new Guid("55555555-5555-5555-5555-555555555555"), Name = "Sports & Outdoors" }
             };
             ViewBag.Categories = fallbackCategories;
+        }
+    }
+
+    private async Task LoadUnitOfMeasuresAsync()
+    {
+        try
+        {
+            var response = await _apiService.GetAsync<List<UnitOfMeasure>>("api/v1/unit-of-measures");
+
+            if (response.IsSuccess && response.Data != null)
+            {
+                ViewBag.UnitOfMeasures = response.Data.Where(u => u.IsActive).ToList();
+            }
+            else
+            {
+                ViewBag.UnitOfMeasures = new List<UnitOfMeasure>();
+                _logger.LogWarning("Failed to load unit of measures from API. Error: {Error}", response?.ErrorMessage);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading unit of measures");
+            ViewBag.UnitOfMeasures = new List<UnitOfMeasure>();
         }
     }
 }
