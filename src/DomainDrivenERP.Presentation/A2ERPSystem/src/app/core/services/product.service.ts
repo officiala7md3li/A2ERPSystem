@@ -10,6 +10,7 @@ export interface Product {
   sku: string;
   stockQuantity: number;
   categoryId: string;
+  unitOfMeasureId: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -21,6 +22,18 @@ export interface AddProductRequest {
   sku: string;
   stockQuantity: number;
   categoryId: string;
+  unitOfMeasureId: string;
+}
+
+export interface UnitOfMeasure {
+  id: string;
+  code: string;
+  nameEn: string;
+  nameAr: string;
+  type: string;
+  conversionFactor: number;
+  baseUomId?: string | null;
+  isActive: boolean;
 }
 
 export interface UpdateProductNameRequest {
