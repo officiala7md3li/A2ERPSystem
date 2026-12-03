@@ -148,6 +148,41 @@ public class CustomerInvoiceEntityTests
         invoice.GrandTotal.Should().Be(1300m, "no tax or discount applied yet");
     }
 
+    [Fact]
+    public void CustomerInvoice_Post_RecalculatesTotalsAfterLineBreakdowns_AndEventCarriesGrandTotal()
+    {
+        var invoice = CreateDraftInvoice();
+        var line = InvoiceLine.Create(invoice.Id, Guid.NewGuid(), 10, "PCS", 100m, "EGP").Value;
+        invoice.AddLine(line);
+        invoice.Submit();
+
+        // Simulate handler applying line discount + tax after AddLine
+        line.SetDiscountBreakdown(new[]
+        {
+            LineDiscountBreakdown.Create(line.Id, DiscountSource.Campaign, DiscountType.Percentage, 10m, 100m)
+        });
+        line.SetTaxBreakdown(new[]
+        {
+            LineTaxBreakdown.Create(line.Id, Guid.NewGuid(), "V009", "VAT 14%", 0.14m, 126m, isWithholding: false)
+        });
+
+        // Before Post, header totals are still stale from AddLine
+        invoice.GrandTotal.Should().Be(1000m);
+
+        var result = invoice.Post("INV-20261204-000001", "{}");
+
+        result.IsSuccess.Should().BeTrue();
+        invoice.SubTotal.Should().Be(1000m);
+        invoice.TotalLineDiscount.Should().Be(100m);
+        invoice.TotalTax.Should().Be(126m);
+        invoice.GrandTotal.Should().Be(1026m);
+
+        var postedEvent = invoice.GetDomainEvents()
+            .OfType<DomainDrivenERP.Domain.Entities.Invoices.DomainEvents.CustomerInvoicePostedDomainEvent>()
+            .Should().ContainSingle().Subject;
+        postedEvent.GrandTotal.Should().Be(1026m);
+    }
+
     // ─────────────────────────────────────────────────────────────
     // 6. AddLine — cannot modify non-draft invoice
     // ─────────────────────────────────────────────────────────────

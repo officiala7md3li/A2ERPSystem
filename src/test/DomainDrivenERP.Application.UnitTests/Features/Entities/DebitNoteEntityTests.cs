@@ -79,4 +79,34 @@ public class DebitNoteEntityTests
         result.IsSuccess.Should().BeTrue();
         note.Status.Should().Be(InvoiceStatus.Cancelled);
     }
+
+    [Fact]
+    public void DebitNote_Post_RecalculatesTotalsAfterLineBreakdowns_AndEventCarriesGrandTotal()
+    {
+        var note = CreateDraftNote();
+        var line = InvoiceLine.Create(note.Id, Guid.NewGuid(), 10, "PCS", 100m, "EGP").Value;
+        note.AddLine(line);
+        note.Submit();
+
+        line.SetDiscountBreakdown(new[]
+        {
+            LineDiscountBreakdown.Create(line.Id, DiscountSource.PromoCode, DiscountType.FixedAmount, 100m, 100m)
+        });
+        line.SetTaxBreakdown(new[]
+        {
+            LineTaxBreakdown.Create(line.Id, Guid.NewGuid(), "V009", "VAT 14%", 0.14m, 126m, isWithholding: false)
+        });
+
+        var result = note.Post("DBN-20261204-000001", "{}");
+
+        result.IsSuccess.Should().BeTrue();
+        note.TotalAmount.Should().Be(900m);
+        note.TotalTax.Should().Be(126m);
+        note.GrandTotal.Should().Be(1026m);
+
+        var postedEvent = note.GetDomainEvents()
+            .OfType<DomainDrivenERP.Domain.Entities.Invoices.DomainEvents.DebitNotePostedDomainEvent>()
+            .Should().ContainSingle().Subject;
+        postedEvent.GrandTotal.Should().Be(1026m);
+    }
 }
