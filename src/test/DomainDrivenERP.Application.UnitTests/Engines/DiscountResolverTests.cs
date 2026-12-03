@@ -158,4 +158,67 @@ public class DiscountResolverTests
 
         result.DiscountAmount.Should().Be(1000m, "cannot discount more than the subtotal");
     }
+
+    // ─────────────────────────────────────────────────────────────
+    // 8. Allocations — per-candidate amounts & cap trimming (D4)
+    // ─────────────────────────────────────────────────────────────
+
+    [Fact]
+    public void Resolve_FullStacking_PopulatesIndividualAllocationsSummingToDiscountAmount()
+    {
+        var candidates = new[]
+        {
+            MakeCandidate(DiscountSource.Category, value: 10m),
+            MakeCandidate(DiscountSource.PriceList, value: 10m),
+        };
+
+        var result = _sut.Resolve(candidates, 1000m, StackingMode.FullStacking);
+
+        // Priority order: PriceList (5) runs first -> 100, Category (1) runs on 900 -> 90
+        result.DiscountAmount.Should().Be(190m);
+        result.Allocations.Should().HaveCount(2);
+        result.Allocations[0].Candidate.Source.Should().Be(DiscountSource.PriceList);
+        result.Allocations[0].Amount.Should().Be(100m);
+        result.Allocations[1].Candidate.Source.Should().Be(DiscountSource.Category);
+        result.Allocations[1].Amount.Should().Be(90m);
+        result.Allocations.Sum(a => a.Amount).Should().Be(result.DiscountAmount);
+    }
+
+    [Fact]
+    public void Resolve_FullStackingWithPerLineCap_TrimsLowestPriorityFirst_AndSumMatchesDiscountAmount()
+    {
+        var candidates = new[]
+        {
+            MakeCandidate(DiscountSource.Campaign, value: 15m), // priority 6: 15% of 1000 = 150 (remaining 850)
+            MakeCandidate(DiscountSource.Category, value: 10m), // priority 1: 10% of 850 = 85 (raw sum = 235)
+        };
+
+        var result = _sut.Resolve(candidates, 1000m, StackingMode.FullStacking, perLineCapPercent: 20m);
+
+        // Cap = 200: Campaign keeps 150, Category (lowest priority) is trimmed to 50
+        result.DiscountAmount.Should().Be(200m);
+        result.Allocations.Should().HaveCount(2);
+        result.Allocations[0].Candidate.Source.Should().Be(DiscountSource.Campaign);
+        result.Allocations[0].Amount.Should().Be(150m);
+        result.Allocations[1].Candidate.Source.Should().Be(DiscountSource.Category);
+        result.Allocations[1].Amount.Should().Be(50m);
+        result.Allocations.Sum(a => a.Amount).Should().Be(result.DiscountAmount);
+    }
+
+    [Fact]
+    public void Resolve_NoStacking_HasSingleAllocationMatchingDiscountAmount()
+    {
+        var candidates = new[]
+        {
+            MakeCandidate(DiscountSource.Category, value: 5m),
+            MakeCandidate(DiscountSource.PriceList, value: 25m),
+        };
+
+        var result = _sut.Resolve(candidates, 1000m, StackingMode.NoStacking);
+
+        result.DiscountAmount.Should().Be(250m);
+        result.Allocations.Should().ContainSingle();
+        result.Allocations[0].Candidate.Source.Should().Be(DiscountSource.PriceList);
+        result.Allocations[0].Amount.Should().Be(250m);
+    }
 }

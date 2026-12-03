@@ -68,8 +68,8 @@ public class EntityRelationshipTests
             TransactionId = Guid.NewGuid(),
             JournalId = Guid.NewGuid(),
             COAId = account.Id,  // Using Guid Id, not HeadCode string
-            Debit = 1000.0,
-            Credit = 500.0
+            Debit = 1000.0m,
+            Credit = 500.0m
         };
         Transaction transaction = Transaction.FromSnapshot(snapshot);
 

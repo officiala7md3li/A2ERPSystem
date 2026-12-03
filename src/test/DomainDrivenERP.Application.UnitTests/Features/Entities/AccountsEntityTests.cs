@@ -155,4 +155,32 @@ public class AccountsEntityTests
     }
 
     #endregion
+
+    #region Wave 3 — CompanyId Propagation
+
+    [Fact]
+    public void Create_FirstLevel_WithCompanyId_SetsCompanyId()
+    {
+        var companyId = Guid.NewGuid();
+
+        Result<Accounts> result = Accounts.Create("Assets", "01", ChartOfAccountsType.Assets, isGl: false, companyId: companyId);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.CompanyId.Should().Be(companyId);
+    }
+
+    [Fact]
+    public void Create_ChildAndGrandChild_InheritParentCompanyId()
+    {
+        var companyId = Guid.NewGuid();
+        Accounts root = Accounts.Create("Assets", "01", ChartOfAccountsType.Assets, isGl: false, companyId: companyId).Value;
+
+        Accounts child = Accounts.Create("Current Assets", root).Value;
+        Accounts grandChild = Accounts.Create("Cash", child).Value;
+
+        child.CompanyId.Should().Be(companyId);
+        grandChild.CompanyId.Should().Be(companyId);
+    }
+
+    #endregion
 }
