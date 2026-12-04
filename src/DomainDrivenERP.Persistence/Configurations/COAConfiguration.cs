@@ -17,7 +17,12 @@ internal sealed class COAConfiguration : IEntityTypeConfiguration<Accounts>
 
         builder.HasKey(c => c.Id);
 
-        builder.HasIndex(c => c.HeadCode)
+        builder.Property(c => c.CompanyId)
+            .IsRequired();
+
+        builder.HasIndex(c => c.CompanyId);
+
+        builder.HasIndex(c => new { c.CompanyId, c.HeadCode })
             .IsUnique();
 
         builder.Property(c => c.HeadCode)

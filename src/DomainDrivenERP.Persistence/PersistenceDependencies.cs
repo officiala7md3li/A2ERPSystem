@@ -5,7 +5,6 @@ using DomainDrivenERP.Persistence.Clients;
 using DomainDrivenERP.Persistence.Configuration;
 using DomainDrivenERP.Persistence.Data;
 using DomainDrivenERP.Persistence.Idempotence;
-using DomainDrivenERP.Persistence.Interceptors;
 using DomainDrivenERP.Persistence.Repositories.Categories;
 using DomainDrivenERP.Persistence.Repositories.Coa;
 using DomainDrivenERP.Persistence.Repositories.Coas;
@@ -37,6 +36,7 @@ using DomainDrivenERP.Persistence.Repositories.Currencies;
 using DomainDrivenERP.Persistence.Repositories.UnitOfMeasures;
 using DomainDrivenERP.Persistence.Repositories.Companies;
 using DomainDrivenERP.Persistence.Repositories.TaxDefinitions;
+using DomainDrivenERP.Persistence.Repositories.TaxGroups;
 
 namespace DomainDrivenERP.Persistence;
 
@@ -50,13 +50,10 @@ public static class PersistenceDependencies
         // services.AddSingleton<ConvertDomainEventsToOutboxMessagesInterceptor>(); 
         // services.AddSingleton<UpdateAuditableEntitiesInterceptor>();
         #endregion
-        services.AddDbContext<ApplicationDbContext>((sp, options) =>
+        services.AddDbContext<ApplicationDbContext>(options =>
         {
-            ConvertDomainEventsToOutboxMessagesInterceptor? interceptor = sp.GetService<ConvertDomainEventsToOutboxMessagesInterceptor>();
-            string connectionString = configuration.GetConnectionString("SqlServer");
-            options.UseSqlServer(connectionString)
-                // ,a=>a.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery) //All the Query will be spliting
-            .AddInterceptors(interceptor);
+            string? connectionString = configuration.GetConnectionString("SqlServer");
+            options.UseSqlServer(connectionString);
         });
         services.AddTransient<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<ISqlConnectionFactory, SqlConnectionFactory>();
@@ -81,23 +78,11 @@ public static class PersistenceDependencies
         services.AddScoped<ILocalizationService, LocalizationService>();
         // I Create the Repositories with many ways [ Choose the way you want and comment the others ]
         // Repositories With EF
-        services.AddScoped<ICustomerRespository, CustomerRespository>();
-        services.AddScoped<IInvoiceRepository, InvoiceRepository>();
-        services.AddScoped<ICoaRepository, CoaRepository>();
-        services.AddScoped<IJournalRepository, JournalRepository>();
-        services.AddScoped<ITransactionRepository, TransactionRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
 
-        // Repositories with Dapper ( Same Logic Like The EF ) || I Recreate some of them only for showing the Difference only
-        services.AddScoped<ICustomerRespository, CustomerSqlRepository>();
-        services.AddScoped<IInvoiceRepository, InvoiceSqlRepository>();
-        services.AddScoped<ICoaRepository, CoaSqlRepository>();
-        services.AddScoped<IJournalRepository, JournalSqlRepository>();
-        services.AddScoped<ITransactionRepository, TransactionSqlRepository>();
-
-        // Repositories with GenericRepository and Specification Pattern || I Recreate some of them only for showing the Difference only
+        // Repositories with GenericRepository and Specification Pattern
         services.AddScoped(typeof(IBaseRepositoryAsync<>), typeof(BaseRepositoryAsync<>));
         services.AddScoped<ICustomerRespository, CustomerSpecificationRepository>();
         services.AddScoped<IInvoiceRepository, InvoicesSpecificationRepository>();
@@ -120,6 +105,7 @@ public static class PersistenceDependencies
         services.AddScoped<IUnitOfMeasureRepository, UnitOfMeasureRepository>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<ITaxDefinitionRepository, TaxDefinitionRepository>();
+        services.AddScoped<ITaxGroupRepository, TaxGroupRepository>();
 
         // Configure caching based on settings
         ConfigureCaching(services, configuration);

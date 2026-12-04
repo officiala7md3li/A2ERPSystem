@@ -33,6 +33,7 @@ public static class DomainErrors
         public static readonly Error ProductNotFound = new Error("Product.NotFound", "Product not found.");
         public static readonly Error InvalidDiscountPercentage = new Error("Product.InvalidDiscountPercentage", "Invalid discount percentage.");
         public static readonly Error InvalidCategoryId = new Error("Product.InvalidCategoryId", "Invalid category ID.");
+        public static readonly Error InvalidUnitOfMeasureId = new Error("Product.InvalidUnitOfMeasureId", "Unit of measure is required.");
         public static readonly Error InsufficientStock = new Error("Product.InsufficientStock", "Insufficient stock quantity.");
 
 

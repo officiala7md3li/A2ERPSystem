@@ -93,4 +93,34 @@ public class CreditNoteEntityTests
         result.Error.Code.Should().Be("CreditNote.CannotCancel");
     }
 
+    [Fact]
+    public void CreditNote_Post_RecalculatesTotalsAfterLineBreakdowns_AndEventCarriesGrandTotal()
+    {
+        var note = CreateDraftNote();
+        var line = InvoiceLine.Create(note.Id, Guid.NewGuid(), 10, "PCS", 100m, "EGP").Value;
+        note.AddLine(line);
+        note.Submit();
+
+        line.SetDiscountBreakdown(new[]
+        {
+            LineDiscountBreakdown.Create(line.Id, DiscountSource.PriceList, DiscountType.FixedAmount, 50m, 50m)
+        });
+        line.SetTaxBreakdown(new[]
+        {
+            LineTaxBreakdown.Create(line.Id, Guid.NewGuid(), "V009", "VAT 14%", 0.14m, 133m, isWithholding: false)
+        });
+
+        var result = note.Post("CRN-20261204-000001", "{}");
+
+        result.IsSuccess.Should().BeTrue();
+        note.TotalAmount.Should().Be(950m);
+        note.TotalTax.Should().Be(133m);
+        note.GrandTotal.Should().Be(1083m);
+
+        var postedEvent = note.GetDomainEvents()
+            .OfType<DomainDrivenERP.Domain.Entities.Invoices.DomainEvents.CreditNotePostedDomainEvent>()
+            .Should().ContainSingle().Subject;
+        postedEvent.GrandTotal.Should().Be(1083m);
+    }
+
 }

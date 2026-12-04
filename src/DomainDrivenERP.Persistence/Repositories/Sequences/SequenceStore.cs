@@ -5,6 +5,7 @@ using Dapper;
 using DomainDrivenERP.Application.Engines.SequenceEngine;
 using DomainDrivenERP.Persistence.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace DomainDrivenERP.Persistence.Repositories.Sequences;
 
@@ -29,7 +30,8 @@ public sealed class SequenceStore : ISequenceStore
 
         var current = await conn.ExecuteScalarAsync<long?>(
             sql,
-            new { Prefix = prefix, CompanyId = companyId, Date = date.Date });
+            new { Prefix = prefix, CompanyId = companyId, Date = date.Date },
+            transaction: _context.Database.CurrentTransaction?.GetDbTransaction());
 
         return current ?? 0;
     }
@@ -52,7 +54,10 @@ public sealed class SequenceStore : ISequenceStore
                 INSERT (Id, Prefix, CompanyId, SequenceDate, CounterValue)
                 VALUES (NEWID(), source.Prefix, source.CompanyId, source.SequenceDate, source.CounterValue);";
 
-        await conn.ExecuteAsync(sql, new { Prefix = prefix, CompanyId = companyId, Date = date.Date, Counter = counterValue });
+        await conn.ExecuteAsync(
+            sql,
+            new { Prefix = prefix, CompanyId = companyId, Date = date.Date, Counter = counterValue },
+            transaction: _context.Database.CurrentTransaction?.GetDbTransaction());
     }
 
     public async Task<long> IncrementWithLockAsync(
@@ -80,7 +85,8 @@ public sealed class SequenceStore : ISequenceStore
 
         var nextValue = await conn.ExecuteScalarAsync<long>(
             sql,
-            new { Prefix = prefix, CompanyId = companyId, Date = effectiveDate });
+            new { Prefix = prefix, CompanyId = companyId, Date = effectiveDate },
+            transaction: _context.Database.CurrentTransaction?.GetDbTransaction());
 
         return nextValue;
     }

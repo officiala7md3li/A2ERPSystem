@@ -19,7 +19,7 @@ public sealed class Accounts : AggregateRoot
     {
 
     }
-    public Accounts(Guid id, string headCode, string headName, Guid? parentAccountId, string parentHeadCode, bool isGl, ChartOfAccountsType type, int headLevel)
+    public Accounts(Guid id, string headCode, string headName, Guid? parentAccountId, string parentHeadCode, bool isGl, ChartOfAccountsType type, int headLevel, Guid companyId = default)
         : base(id)
     {
         Guard.Against.NullOrEmpty(headCode, nameof(headCode));
@@ -32,8 +32,9 @@ public sealed class Accounts : AggregateRoot
         IsGl = isGl;
         Type = type;
         HeadLevel = headLevel;
+        CompanyId = companyId;
     }
-    public Accounts(Guid id, string headCode, string headName, bool isGl, ChartOfAccountsType type)
+    public Accounts(Guid id, string headCode, string headName, bool isGl, ChartOfAccountsType type, Guid companyId = default)
         : base(id)
     {
         Guard.Against.NullOrEmpty(headCode, nameof(headCode));
@@ -43,6 +44,7 @@ public sealed class Accounts : AggregateRoot
         IsGl = isGl;
         Type = type;
         HeadLevel = 1;
+        CompanyId = companyId;
     }
     public string HeadCode { get; private set; }
     public string HeadName { get; private set; }
@@ -52,6 +54,7 @@ public sealed class Accounts : AggregateRoot
     public bool IsActive { get; private set; }
     public bool IsGl { get; private set; }
     public ChartOfAccountsType Type { get; private set; }
+    public Guid CompanyId { get; private set; }
     public IReadOnlyCollection<Accounts> ChildAccounts => _accounts;
     public IReadOnlyCollection<Transaction> Transactions => _transactions;
     public Accounts ParentAccount { get; private set; }
@@ -72,7 +75,7 @@ public sealed class Accounts : AggregateRoot
             string headCode = GenerateNextHeadCode(parentCoa);
             Guid id = Guid.NewGuid();
 
-            var coa = new Accounts(id, headCode, headName, parentCoa.Id, parentCoa.HeadCode, isGl, parentCoa.Type, headLevel);
+            var coa = new Accounts(id, headCode, headName, parentCoa.Id, parentCoa.HeadCode, isGl, parentCoa.Type, headLevel, parentCoa.CompanyId);
             parentCoa._accounts.Add(coa);
             coa.RaiseDomainEvent(new CreateCOADomainEvent(headName, parentCoa.Id, parentCoa.HeadCode, parentCoa.Type));
 
@@ -83,7 +86,7 @@ public sealed class Accounts : AggregateRoot
             return Result.Failure<Accounts>(new Error("Accounts.Create", $"Failed to create Accounts: {ex.Message}"));
         }
     }
-    public static Result<Accounts> Create(string headName, string headCode, ChartOfAccountsType type, bool isGl = false)
+    public static Result<Accounts> Create(string headName, string headCode, ChartOfAccountsType type, bool isGl = false, Guid companyId = default)
     {
         Guard.Against.NullOrEmpty(headName, nameof(headName));
         Guard.Against.NullOrEmpty(headCode, nameof(headCode));
@@ -96,7 +99,7 @@ public sealed class Accounts : AggregateRoot
         try
         {
             Guid id = Guid.NewGuid();
-            var coa = new Accounts(id, headCode, headName, isGl, type);
+            var coa = new Accounts(id, headCode, headName, isGl, type, companyId);
             coa.RaiseDomainEvent(new CreateFirstLevelCoaDomainEvent(coa.HeadName, coa.Type));
             return coa;
         }

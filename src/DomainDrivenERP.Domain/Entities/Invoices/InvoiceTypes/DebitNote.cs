@@ -82,6 +82,10 @@ public sealed class DebitNote : AggregateRoot, IAuditableEntity
     {
         if (Status != InvoiceStatus.Pending)
             return Result.Failure(new Error("DebitNote.NotPending", "Only pending notes can be posted."));
+
+        // Totals must reflect per-line tax/discount breakdowns applied after AddLine
+        RecalculateTotals();
+
         SequenceNumber = sequenceNumber;
         PipelineSnapshot = pipelineSnapshot;
         Status = InvoiceStatus.Posted;

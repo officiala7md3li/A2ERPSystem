@@ -109,4 +109,103 @@ public class JournalEntityTests
     }
 
     #endregion
+
+    #region D7 Fixes — Single-Sided Lines and Balance Validation
+
+    [Fact]
+    public void Journal_Create_WithBalancedSingleSidedLines_Succeeds()
+    {
+        var transactions = new List<TransactionDto>
+        {
+            new() { AccountId = Guid.NewGuid(), Debit = 100m, Credit = 0m },
+            new() { AccountId = Guid.NewGuid(), Debit = 0m, Credit = 100m }
+        };
+
+        Result<Journal> result = Journal.Create("Balanced Entry", false, DateTime.UtcNow, transactions);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Transactions.Should().HaveCount(2);
+        result.Value.Transactions.Sum(t => t.Debit).Should().Be(100m);
+        result.Value.Transactions.Sum(t => t.Credit).Should().Be(100m);
+    }
+
+    [Fact]
+    public void Journal_Create_WithUnbalancedLines_ReturnsFailure()
+    {
+        var transactions = new List<TransactionDto>
+        {
+            new() { AccountId = Guid.NewGuid(), Debit = 101m, Credit = 0m },
+            new() { AccountId = Guid.NewGuid(), Debit = 0m, Credit = 2m }
+        };
+
+        Result<Journal> result = Journal.Create("Unbalanced Entry", false, DateTime.UtcNow, transactions);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Journal.Unbalanced");
+    }
+
+    [Fact]
+    public void Journal_Create_WithBothZeroLine_ReturnsFailure()
+    {
+        var transactions = new List<TransactionDto>
+        {
+            new() { AccountId = Guid.NewGuid(), Debit = 0m, Credit = 0m }
+        };
+
+        Result<Journal> result = Journal.Create("Zero Line", false, DateTime.UtcNow, transactions);
+
+        result.IsFailure.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Journal_Create_WithNegativeAmount_ReturnsFailure()
+    {
+        var transactions = new List<TransactionDto>
+        {
+            new() { AccountId = Guid.NewGuid(), Debit = -50m, Credit = 0m },
+            new() { AccountId = Guid.NewGuid(), Debit = 0m, Credit = 50m }
+        };
+
+        Result<Journal> result = Journal.Create("Negative Line", false, DateTime.UtcNow, transactions);
+
+        result.IsFailure.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Journal_Create_AndSnapshotRoundtrip_PreserveCompanyIdAndSourceDocument()
+    {
+        var companyId = Guid.NewGuid();
+        var sourceDocId = Guid.NewGuid();
+        var transactions = new List<TransactionDto>
+        {
+            new() { AccountId = Guid.NewGuid(), Debit = 250m, Credit = 0m },
+            new() { AccountId = Guid.NewGuid(), Debit = 0m, Credit = 250m }
+        };
+
+        Result<Journal> result = Journal.Create(
+            "Invoice Journal",
+            isOpening: false,
+            DateTime.UtcNow,
+            transactions,
+            companyId: companyId,
+            sourceDocumentType: "CustomerInvoice",
+            sourceDocumentId: sourceDocId);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.CompanyId.Should().Be(companyId);
+        result.Value.SourceDocumentType.Should().Be("CustomerInvoice");
+        result.Value.SourceDocumentId.Should().Be(sourceDocId);
+
+        JournalSnapshot snapshot = result.Value.ToSnapshot();
+        snapshot.CompanyId.Should().Be(companyId);
+        snapshot.SourceDocumentType.Should().Be("CustomerInvoice");
+        snapshot.SourceDocumentId.Should().Be(sourceDocId);
+
+        Journal restored = Journal.FromSnapshot(snapshot);
+        restored.CompanyId.Should().Be(companyId);
+        restored.SourceDocumentType.Should().Be("CustomerInvoice");
+        restored.SourceDocumentId.Should().Be(sourceDocId);
+    }
+
+    #endregion
 }

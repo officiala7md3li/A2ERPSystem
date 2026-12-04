@@ -1,4 +1,5 @@
 ﻿using DomainDrivenERP.Domain.Entities.Products;
+using DomainDrivenERP.Domain.Entities.UnitOfMeasures;
 using DomainDrivenERP.Persistence.Constants;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,10 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         // ── Phase 3 Enrichment Fields ──────────────────────────
         builder.Property(x => x.UnitOfMeasureId).IsRequired();
         builder.HasIndex(x => x.UnitOfMeasureId);
+        builder.HasOne<UnitOfMeasure>()
+            .WithMany()
+            .HasForeignKey(x => x.UnitOfMeasureId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => x.TaxGroupId);
         builder.Property(x => x.TaxGroupSource)

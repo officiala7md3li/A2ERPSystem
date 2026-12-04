@@ -18,5 +18,11 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
         builder.Ignore(c => c.Id);
 
         builder.HasKey(t => t.TransactionId);
+
+        builder.Property(t => t.Debit)
+            .HasColumnType("decimal(18,4)");
+
+        builder.Property(t => t.Credit)
+            .HasColumnType("decimal(18,4)");
     }
 }

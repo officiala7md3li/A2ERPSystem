@@ -3,6 +3,7 @@ using DomainDrivenERP.Web.Configuration;
 using DomainDrivenERP.Web.Models.Common;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace DomainDrivenERP.Web.Services;
 
@@ -125,15 +126,16 @@ public class ApiService : IApiService
                     // Handle different response formats
                     if (baseResponse.Data != null)
                     {
-                        // Check if it's a list response with Count and Items
+                        // Check if it's a list response with Count and Items (API uses camelCase)
                         string dataJson = JsonConvert.SerializeObject(baseResponse.Data);
-                        dynamic? dataObject = JsonConvert.DeserializeObject<dynamic>(dataJson);
+                        JToken? dataToken = JsonConvert.DeserializeObject<JToken>(dataJson);
 
-                        if (dataObject != null && dataObject.Items != null)
+                        if (dataToken is JObject dataObj &&
+                            dataObj.TryGetValue("Items", StringComparison.OrdinalIgnoreCase, out JToken? itemsToken) &&
+                            itemsToken != null)
                         {
                             // It's a list response, extract the Items
-                            dynamic itemsJson = JsonConvert.SerializeObject(dataObject.Items);
-                            T? data = JsonConvert.DeserializeObject<T>(itemsJson);
+                            T? data = itemsToken.ToObject<T>();
                             return ApiResponse<T>.Success(data);
                         }
                         else

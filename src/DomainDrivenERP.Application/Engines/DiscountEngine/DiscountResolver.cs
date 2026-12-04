@@ -45,7 +45,7 @@ public sealed class DiscountResolver
 
         if (validCandidates.Count == 0)
         {
-            return new ResolvedLineDiscount(0, DiscountSource.None, []);
+            return new ResolvedLineDiscount(0, DiscountSource.None, [], []);
         }
 
         List<DiscountCandidate> appliedCandidates;
@@ -77,28 +77,35 @@ public sealed class DiscountResolver
                 break;
         }
 
-        // 2. Compute actual cumulative discount amount against lineSubTotal
+        // 2. Compute each candidate's amount cumulatively against the remaining subtotal
         decimal remaining = lineSubTotal;
-        decimal totalDiscount = 0;
+        var allocations = new List<DiscountAllocation>();
         foreach (DiscountCandidate candidate in appliedCandidates)
         {
             decimal amount = ComputeAmount(candidate, remaining);
-            totalDiscount += amount;
+            allocations.Add(new DiscountAllocation(candidate, amount));
             remaining = Math.Max(0, remaining - amount);
         }
 
-        // 3. Apply per-line cap
+        // 3. Apply per-line cap — trim in priority order so the lowest-priority discount is cut first
         if (perLineCapPercent > 0)
         {
-            decimal maxAllowed = lineSubTotal * perLineCapPercent / 100m;
-            totalDiscount = Math.Min(totalDiscount, maxAllowed);
+            decimal capLeft = lineSubTotal * perLineCapPercent / 100m;
+            for (int i = 0; i < allocations.Count; i++)
+            {
+                decimal trimmed = Math.Min(allocations[i].Amount, capLeft);
+                allocations[i] = allocations[i] with { Amount = trimmed };
+                capLeft -= trimmed;
+            }
         }
+
+        decimal totalDiscount = allocations.Sum(a => a.Amount);
 
         DiscountSource winningSource = appliedCandidates.Count > 0
             ? appliedCandidates.OrderByDescending(c => Priority.GetValueOrDefault(c.Source)).First().Source
             : DiscountSource.None;
 
-        return new ResolvedLineDiscount(totalDiscount, winningSource, appliedCandidates);
+        return new ResolvedLineDiscount(totalDiscount, winningSource, appliedCandidates, allocations);
     }
 
     private static decimal ComputeAmount(DiscountCandidate candidate, decimal subTotal)

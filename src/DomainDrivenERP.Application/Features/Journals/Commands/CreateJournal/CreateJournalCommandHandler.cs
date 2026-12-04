@@ -51,7 +51,14 @@ internal class CreateJournalCommandHandler : ICommandHandler<CreateJournalComman
                 item.AccountId = coaId.Value;
             }
         }
-        Result<Journal> journalResult = Journal.Create(request.JournalDescription, false, request.JournalDate, request.Transactions);
+        Result<Journal> journalResult = Journal.Create(
+            request.JournalDescription,
+            false,
+            request.JournalDate,
+            request.Transactions,
+            request.CompanyId,
+            request.SourceDocumentType,
+            request.SourceDocumentId);
         if (journalResult.IsFailure)
         {
             return Result.Failure<Journal>(journalResult.Error);

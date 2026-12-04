@@ -58,7 +58,7 @@ public class Product : AggregateRoot, IAuditableEntity
     public DateTime CreatedOnUtc { get; set; }
     public DateTime? ModifiedOnUtc { get; set; }
 
-    public static Result<Product> Create(string name, decimal amount, string currency, int stockQuantity, string sku, string model, string details, Guid categoryId, Guid unitOfMeasureId = default)
+    public static Result<Product> Create(string name, decimal amount, string currency, int stockQuantity, string sku, string model, string details, Guid categoryId, Guid unitOfMeasureId)
     {
         var id = Guid.NewGuid();
         if (string.IsNullOrWhiteSpace(name))
@@ -100,6 +100,11 @@ public class Product : AggregateRoot, IAuditableEntity
         if (categoryId == Guid.Empty)
         {
             return Result.Failure<Product>(DomainErrors.ProductErrors.InvalidCategoryId);
+        }
+
+        if (unitOfMeasureId == Guid.Empty)
+        {
+            return Result.Failure<Product>(DomainErrors.ProductErrors.InvalidUnitOfMeasureId);
         }
 
         var product = new Product(id, name, priceResult.Value, stockQuantity, skuResult.Value, model, details, categoryId, unitOfMeasureId);
@@ -210,6 +215,14 @@ public class Product : AggregateRoot, IAuditableEntity
         MaximumDiscountPercent = maximumDiscountPercent;
     }
 
-    public void SetUnitOfMeasure(Guid unitOfMeasureId)
-        => UnitOfMeasureId = unitOfMeasureId;
+    public Result SetUnitOfMeasure(Guid unitOfMeasureId)
+    {
+        if (unitOfMeasureId == Guid.Empty)
+        {
+            return Result.Failure(DomainErrors.ProductErrors.InvalidUnitOfMeasureId);
+        }
+
+        UnitOfMeasureId = unitOfMeasureId;
+        return Result.Success();
+    }
 }

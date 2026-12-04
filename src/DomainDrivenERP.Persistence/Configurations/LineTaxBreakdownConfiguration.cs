@@ -18,9 +18,16 @@ internal sealed class LineTaxBreakdownConfiguration : IEntityTypeConfiguration<L
         // Strings
         builder.Property(x => x.TaxCode).HasMaxLength(20).IsRequired();
         builder.Property(x => x.TaxName).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.CalculationMethod)
+            .HasMaxLength(20)
+            .IsRequired()
+            .HasDefaultValue("Percentage");
 
         // Decimals
         builder.Property(x => x.Rate).HasColumnType("decimal(18,6)");
+        builder.Property(x => x.BaseAmount)
+            .HasColumnType("decimal(18,4)")
+            .HasDefaultValue(0m);
         builder.Property(x => x.TaxAmount).HasColumnType("decimal(18,4)");
     }
 }

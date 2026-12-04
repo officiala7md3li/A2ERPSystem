@@ -19,6 +19,9 @@ internal class GetJournalByIdQueryMapper : Profile
                .ForMember(dest => dest.IsOpening, opt => opt.MapFrom(src => src.IsOpening))
                .ForMember(dest => dest.JournalDate, opt => opt.MapFrom(src => src.JournalDate))
                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => (int)src.Status))
+               .ForMember(dest => dest.CompanyId, opt => opt.MapFrom(src => src.CompanyId))
+               .ForMember(dest => dest.SourceDocumentType, opt => opt.MapFrom(src => src.SourceDocumentType))
+               .ForMember(dest => dest.SourceDocumentId, opt => opt.MapFrom(src => src.SourceDocumentId))
                .ForMember(dest => dest.Transactions, opt => opt.MapFrom(src => src.Transactions));
 
         CreateMap<Transaction, TransactionDto>()

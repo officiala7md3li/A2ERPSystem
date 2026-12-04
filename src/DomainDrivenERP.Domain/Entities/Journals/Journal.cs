@@ -17,7 +17,7 @@ public sealed class Journal : AggregateRoot
 {
     private readonly List<Transaction> _transactions = new();
 
-    public Journal(Guid id, string? description, bool isOpening, DateTime journalDate, JournalStatus status)
+    public Journal(Guid id, string? description, bool isOpening, DateTime journalDate, JournalStatus status, Guid companyId = default, string? sourceDocumentType = null, Guid? sourceDocumentId = null)
         : base(id)
     {
         Guard.Against.NullOrEmpty(id.ToString(), nameof(id));
@@ -29,18 +29,24 @@ public sealed class Journal : AggregateRoot
         IsOpening = isOpening;
         JournalDate = journalDate;
         Status = status;
+        CompanyId = companyId;
+        SourceDocumentType = sourceDocumentType;
+        SourceDocumentId = sourceDocumentId;
     }
-    public static Result<Journal> Create(string? description, bool isOpening, DateTime journalDate, List<TransactionDto> transactions)
+    public static Result<Journal> Create(string? description, bool isOpening, DateTime journalDate, List<TransactionDto> transactions, Guid companyId = default, string? sourceDocumentType = null, Guid? sourceDocumentId = null)
     {
         Guard.Against.NullOrEmpty(journalDate.ToString(), nameof(journalDate));
-        Guard.Against.Null(transactions, nameof(transactions));
 
         if (transactions is null)
         {
             return Result.Failure<Journal>(new Error("Journal.Create", "Transactions list cannot be null."));
         }
-        var journal = new Journal(Guid.NewGuid(), description, isOpening, journalDate, JournalStatus.Pending);
-        journal.AddTransactions(transactions);
+        var journal = new Journal(Guid.NewGuid(), description, isOpening, journalDate, JournalStatus.Pending, companyId, sourceDocumentType, sourceDocumentId);
+        Result addResult = journal.AddTransactions(transactions);
+        if (addResult.IsFailure)
+        {
+            return Result.Failure<Journal>(addResult.Error);
+        }
 
         journal.RaiseDomainEvent(new JournalCreatedDomainEvent(journal.Id, description, journalDate));
         return journal;
@@ -75,12 +81,34 @@ public sealed class Journal : AggregateRoot
     }
     public Result AddTransactions(List<TransactionDto> transactions)
     {
-        Guard.Against.Null(transactions, nameof(transactions));
-
-        if (transactions is null)
+        if (transactions is null || transactions.Count == 0)
         {
-            return Result.Failure<Journal>(new Error("Journal.AddTransactions", "Transactions list cannot be null."));
+            return Result.Failure(new Error("Journal.AddTransactions", "At least one transaction must be provided."));
         }
+
+        foreach (TransactionDto dto in transactions)
+        {
+            if (dto is null)
+            {
+                return Result.Failure(new Error("Journal.AddTransactions", "Transaction item cannot be null."));
+            }
+
+            if (dto.Debit < 0 || dto.Credit < 0)
+            {
+                return Result.Failure(new Error("Journal.AddTransactions", "Debit and credit amounts cannot be negative."));
+            }
+
+            if (dto.Debit == 0 && dto.Credit == 0)
+            {
+                return Result.Failure(new Error("Journal.AddTransactions", "Each transaction must have a positive debit or credit."));
+            }
+        }
+
+        if (transactions.Sum(t => t.Debit) != transactions.Sum(t => t.Credit))
+        {
+            return Result.Failure(new Error("Journal.Unbalanced", "Total debit must equal total credit."));
+        }
+
         foreach (TransactionDto dto in transactions)
         {
             var transaction = new Transaction(
@@ -124,6 +152,9 @@ public sealed class Journal : AggregateRoot
     public bool IsOpening { get; private set; }
     public DateTime JournalDate { get; private set; }
     public JournalStatus Status { get; private set; }
+    public Guid CompanyId { get; private set; }
+    public string? SourceDocumentType { get; private set; }
+    public Guid? SourceDocumentId { get; private set; }
     public IReadOnlyCollection<Transactions.Transaction> Transactions => _transactions;
 
     public JournalSnapshot ToSnapshot()
@@ -134,7 +165,10 @@ public sealed class Journal : AggregateRoot
             Description = Description,
             IsOpening = IsOpening,
             JournalDate = JournalDate,
-            Status = Status
+            Status = Status,
+            CompanyId = CompanyId,
+            SourceDocumentType = SourceDocumentType,
+            SourceDocumentId = SourceDocumentId
         };
         foreach (Transaction transaction in _transactions)
         {
@@ -149,7 +183,10 @@ public sealed class Journal : AggregateRoot
             snapshot.Description,
             snapshot.IsOpening,
             snapshot.JournalDate,
-            snapshot.Status);
+            snapshot.Status,
+            snapshot.CompanyId,
+            snapshot.SourceDocumentType,
+            snapshot.SourceDocumentId);
 
         foreach (TransactionSnapshot transactionSnapshot in snapshot.Transactions)
         {

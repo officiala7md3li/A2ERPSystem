@@ -17,7 +17,19 @@ internal sealed class JournalConfiguration : IEntityTypeConfiguration<Journal>
 
         builder.HasKey(j => j.Id);
 
+        builder.Property(j => j.CompanyId)
+            .IsRequired();
+
         builder.Property(j => j.Description).HasMaxLength(255);
+
+        builder.Property(j => j.SourceDocumentType)
+            .HasMaxLength(100);
+
+        builder.Property(j => j.SourceDocumentId);
+
+        builder.HasIndex(j => j.CompanyId);
+
+        builder.HasIndex(j => new { j.SourceDocumentType, j.SourceDocumentId });
 
         builder.HasMany(j => j.Transactions)
                .WithOne(t => t.Journal)
